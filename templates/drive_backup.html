@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}Google Drive Sync · {{ company_name }} CRM{% endblock %}
+{% block content %}
+<div class="page-heading">
+  <div>
+    <p class="eyebrow">DATA PROTECTION</p>
+    <h1>Google Drive Sync</h1>
+    <p class="muted">Live record synchronisation and complete database snapshots.</p>
+  </div>
+</div>
+<div class="panel">
+  <h2 class="section-title mb-3">Connection status</h2>
+  {% if configured %}
+    <div class="alert alert-success">Google Drive credentials and backup folder ID are configured. New and edited CRM records will be synchronised after each successful database save.</div>
+  {% else %}
+    <div class="alert alert-warning">Google Drive is not connected yet. Check the OAuth token file or credential settings and the backup folder ID in your local .env file or hosting environment.</div>
+  {% endif %}
+  <p><strong>Automatic record sync:</strong> {{ "Enabled" if enabled|lower in ["1","true","yes","on"] else "Disabled" }}</p>
+  <p><strong>Full database backup:</strong> Daily at 11:30 PM India time, provided the service is running and Google Drive is configured.</p>
+  <p class="muted small">Each record is stored as an individual JSON file in its category folder. Saved quotation, service voucher and invoice documents also upload a generated PDF. Editing a record updates its existing Drive file.</p>
+  <hr>
+  <h2 class="section-title mb-3">Run complete backup now</h2>
+  <p class="muted">This refreshes the Drive copies for all current CRM records and uploads a consistent SQLite database snapshot. It does not replace or modify the live CRM database.</p>
+  <form method="post" action="{{ url_for('drive_backup.run') }}" onsubmit="return confirm('Start a full Google Drive backup now?');">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button class="btn btn-primary" type="submit" {% if not configured %}disabled{% endif %}>☁ Back up all CRM data now</button>
+  </form>
+</div>
+<div class="panel">
+  <h2 class="section-title mb-3">What is synchronised</h2>
+  <div class="table-responsive">
+    <table class="table align-middle">
+      <thead><tr><th>CRM module</th><th>Google Drive destination</th><th>When</th></tr></thead>
+      <tbody>
+        <tr><td>Leads and follow-ups</td><td>02_LEAD_MANAGEMENT</td><td>On every save or status change</td></tr>
+        <tr><td>Quotations</td><td>03_QUOTATIONS</td><td>On save or edit; PDF uploaded</td></tr>
+        <tr><td>Service vouchers</td><td>04_SERVICE_VOUCHERS</td><td>On save or edit; PDF uploaded</td></tr>
+        <tr><td>Invoices and payments</td><td>05_BILLING_INVOICES</td><td>On every save or edit</td></tr>
+        <tr><td>Expenses and suppliers</td><td>06_EXPENSES</td><td>On every save or edit</td></tr>
+        <tr><td>Bookings and customers</td><td>07_BOOKINGS / 08_CUSTOMERS</td><td>On every save or edit</td></tr>
+        <tr><td>Packages, images and brochures</td><td>09_PACKAGES_AND_BROCHURES</td><td>On package save or edit</td></tr>
+        <tr><td>Visa details</td><td>10_VISA_DETAILS</td><td>On every save or edit</td></tr>
+        <tr><td>Complete SQLite database</td><td>01_DATABASE_BACKUP</td><td>Daily and manual full backup</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

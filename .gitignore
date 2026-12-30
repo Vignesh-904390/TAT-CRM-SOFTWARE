@@ -1,0 +1,14 @@
+.env
+.venv/
+__pycache__/
+*.pyc
+instance/
+app/static/uploads/*
+!app/static/uploads/.gitkeep
+backups/*
+!backups/.gitkeep
+
+# Google Drive OAuth secrets - never commit
+client_secret.json
+google_drive_token.json
+*.sqlite3

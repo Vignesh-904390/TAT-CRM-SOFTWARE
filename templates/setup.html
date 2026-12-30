@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block title %}Initial Admin Setup · Travel Anchor CRM{% endblock %}
+{% block public_content %}
+<style>
+.ta-auth-page{min-height:calc(100vh - 40px);display:flex;align-items:center;justify-content:center;padding:36px 16px;background:radial-gradient(circle at 12% 12%,rgba(198,160,74,.18),transparent 30%),linear-gradient(135deg,#071426 0%,#102744 55%,#09182b 100%);font-family:inherit}
+.ta-auth-card{width:100%;max-width:510px;background:#fff;border:1px solid rgba(255,255,255,.45);border-radius:24px;padding:clamp(26px,5vw,42px);box-shadow:0 24px 70px rgba(0,0,0,.28)}
+.ta-auth-brand{display:flex;align-items:center;justify-content:center;gap:13px;margin-bottom:30px;color:#10233d;font-weight:800;letter-spacing:1.5px;font-size:19px;text-align:left}
+.ta-auth-brand img{width:54px;height:54px;object-fit:contain}
+.ta-auth-brand small{display:block;color:#9b7a35;font-size:10px;letter-spacing:2px;font-weight:700;margin-top:4px}
+.ta-auth-kicker{color:#a17d35;font-size:11px;font-weight:800;letter-spacing:2px;text-transform:uppercase;margin-bottom:9px}
+.ta-auth-card h1{font-size:clamp(27px,4vw,34px);font-weight:800;color:#142943;margin:0 0 9px}
+.ta-auth-sub{color:#718096;font-size:14px;line-height:1.65;margin:0 0 25px}
+.ta-auth-card label{display:block;color:#24364c;font-weight:700;font-size:13px;margin:0 0 8px}
+.ta-auth-card .form-control{min-height:48px;border:1px solid #dce3ec;border-radius:11px;padding:11px 14px;box-shadow:none}
+.ta-auth-card .form-control:focus{border-color:#b18b42;box-shadow:0 0 0 3px rgba(177,139,66,.14)}
+.ta-auth-card .form-text{font-size:12px;color:#8390a0;margin-top:-5px}
+.ta-auth-password{position:relative;margin-bottom:17px}
+.ta-auth-password .form-control{padding-right:76px}
+.ta-auth-toggle{position:absolute;right:9px;top:50%;transform:translateY(-50%);border:0;background:transparent;color:#9a7838;font-size:12px;font-weight:800;padding:7px 8px;cursor:pointer}
+.ta-auth-submit{min-height:50px;border:0;border-radius:11px;background:linear-gradient(100deg,#a77e32,#d2b36b);color:#fff;font-weight:800;letter-spacing:.2px;box-shadow:0 8px 18px rgba(167,126,50,.24);transition:transform .2s,filter .2s}
+.ta-auth-submit:hover{filter:brightness(1.05);transform:translateY(-1px)}
+.ta-auth-foot{border-top:1px solid #edf0f4;margin-top:25px;padding-top:17px;text-align:center;color:#8b96a5;font-size:11px;letter-spacing:.5px}
+.ta-auth-alert{border-radius:10px;font-size:13px}
+@media(max-width:480px){.ta-auth-page{padding:18px 12px}.ta-auth-card{border-radius:18px}.ta-auth-brand{margin-bottom:24px}}
+</style>
+<div class="ta-auth-page">
+  <section class="ta-auth-card">
+    <div class="ta-auth-brand">
+      <img src="{{ url_for('static', filename='logo.png') }}" alt="Travel Anchor logo" onerror="this.style.display='none'">
+      <span>TRAVEL ANCHOR<small>TOURS &amp; TRAVELS · CRM</small></span>
+    </div>
+    <div class="ta-auth-kicker">First-time configuration</div>
+    <h1>Create administrator</h1>
+    <p class="ta-auth-sub">Set up your main administrator account to get started. This setup is available only once, before the first administrator exists.</p>
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for category,message in messages %}<div class="alert alert-{{ category }} ta-auth-alert">{{ message }}</div>{% endfor %}
+    {% endwith %}
+    <form method="post" novalidate>
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="mb-3">
+        <label for="setupName">Administrator name</label>
+        <input id="setupName" class="form-control" name="name" required maxlength="120" autocomplete="name" placeholder="Enter your full name">
+      </div>
+      <div class="mb-3">
+        <label for="setupEmail">Email address</label>
+        <input id="setupEmail" class="form-control" type="email" name="email" required autocomplete="email" placeholder="name@gmail.com or name@company.in">
+        <div class="form-text">Valid email domains such as .com, .in, .co and .ai are accepted.</div>
+      </div>
+      <div class="mb-3">
+        <label for="setupPassword">Password</label>
+        <div class="ta-auth-password">
+          <input id="setupPassword" class="form-control" type="password" name="password" required minlength="10" autocomplete="new-password" placeholder="At least 10 characters">
+          <button class="ta-auth-toggle" type="button" data-password-toggle="setupPassword" aria-controls="setupPassword" aria-pressed="false">Show</button>
+        </div>
+      </div>
+      <div class="mb-4">
+        <label for="confirmPassword">Confirm password</label>
+        <div class="ta-auth-password">
+          <input id="confirmPassword" class="form-control" type="password" name="confirm_password" required minlength="10" autocomplete="new-password" placeholder="Re-enter your password">
+          <button class="ta-auth-toggle" type="button" data-password-toggle="confirmPassword" aria-controls="confirmPassword" aria-pressed="false">Show</button>
+        </div>
+      </div>
+      <button class="btn ta-auth-submit w-100" type="submit">Create admin account&nbsp; →</button>
+    </form>
+    <div class="ta-auth-foot">SECURE ACCESS · TRAVEL ANCHOR CRM</div>
+  </section>
+</div>
+<script>
+document.querySelectorAll('[data-password-toggle]').forEach(function(button){
+  button.addEventListener('click',function(){
+    const input=document.getElementById(button.getAttribute('data-password-toggle'));
+    const showing=input.type==='password';
+    input.type=showing?'text':'password';
+    button.textContent=showing?'Hide':'Show';
+    button.setAttribute('aria-pressed',String(showing));
+  });
+});
+</script>
+{% endblock %}

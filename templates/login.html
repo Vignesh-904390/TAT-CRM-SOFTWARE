@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+{% block title %}Login · Travel Anchor CRM{% endblock %}
+{% block public_content %}
+<style>
+.ta-auth-page{min-height:calc(100vh - 40px);display:flex;align-items:center;justify-content:center;padding:36px 16px;background:radial-gradient(circle at 12% 12%,rgba(198,160,74,.18),transparent 30%),linear-gradient(135deg,#071426 0%,#102744 55%,#09182b 100%);font-family:inherit}
+.ta-auth-card{width:100%;max-width:490px;background:#fff;border:1px solid rgba(255,255,255,.45);border-radius:24px;padding:clamp(26px,5vw,42px);box-shadow:0 24px 70px rgba(0,0,0,.28)}
+.ta-auth-brand{display:flex;align-items:center;justify-content:center;gap:13px;margin-bottom:30px;color:#10233d;font-weight:800;letter-spacing:1.5px;font-size:19px;text-align:left}
+.ta-auth-brand img{width:54px;height:54px;object-fit:contain}
+.ta-auth-brand small{display:block;color:#9b7a35;font-size:10px;letter-spacing:2px;font-weight:700;margin-top:4px}
+.ta-auth-kicker{color:#a17d35;font-size:11px;font-weight:800;letter-spacing:2px;text-transform:uppercase;margin-bottom:9px}
+.ta-auth-card h1{font-size:clamp(28px,4vw,35px);font-weight:800;color:#142943;margin:0 0 9px}
+.ta-auth-sub{color:#718096;font-size:14px;line-height:1.65;margin:0 0 25px}
+.ta-auth-card label{display:block;color:#24364c;font-weight:700;font-size:13px;margin:0 0 8px}
+.ta-auth-card .form-control,.ta-auth-card .form-select{min-height:48px;border:1px solid #dce3ec;border-radius:11px;padding:11px 14px;box-shadow:none}
+.ta-auth-card .form-control:focus,.ta-auth-card .form-select:focus{border-color:#b18b42;box-shadow:0 0 0 3px rgba(177,139,66,.14)}
+.ta-auth-password{position:relative;margin-bottom:18px}
+.ta-auth-password .form-control{padding-right:76px}
+.ta-auth-toggle{position:absolute;right:9px;top:50%;transform:translateY(-50%);border:0;background:transparent;color:#9a7838;font-size:12px;font-weight:800;padding:7px 8px;cursor:pointer}
+.ta-auth-submit{min-height:50px;border:0;border-radius:11px;background:linear-gradient(100deg,#a77e32,#d2b36b);color:#fff;font-weight:800;letter-spacing:.2px;box-shadow:0 8px 18px rgba(167,126,50,.24);transition:transform .2s,filter .2s}
+.ta-auth-submit:hover{filter:brightness(1.05);transform:translateY(-1px);color:#fff}
+.ta-auth-check{display:flex;align-items:center;gap:9px;margin:0 0 22px}
+.ta-auth-check input{width:16px;height:16px;accent-color:#a77e32}
+.ta-auth-check label{margin:0!important;font-weight:500!important;color:#68778a!important}
+.ta-auth-foot{border-top:1px solid #edf0f4;margin-top:25px;padding-top:17px;text-align:center;color:#8b96a5;font-size:11px;line-height:1.6}
+.ta-auth-alert{border-radius:10px;font-size:13px}
+@media(max-width:480px){.ta-auth-page{padding:18px 12px}.ta-auth-card{border-radius:18px}.ta-auth-brand{margin-bottom:24px}}
+</style>
+<div class="ta-auth-page">
+  <section class="ta-auth-card">
+    <div class="ta-auth-brand">
+      <img class="brand-logo" src="{{ url_for('static', filename='logo.png') }}" alt="Travel Anchor Tours and Travels">
+      <span>TRAVEL ANCHOR<small>TOURS &amp; TRAVELS · CRM</small></span>
+    </div>
+    <div class="ta-auth-kicker">Your business workspace</div>
+    <h1>Welcome back</h1>
+    <p class="ta-auth-sub">Sign in securely to continue to your Travel Anchor workspace.</p>
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for category,message in messages %}<div class="alert alert-{{ category }} ta-auth-alert">{{ message }}</div>{% endfor %}
+    {% endwith %}
+    <form method="post">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="mb-3">
+        <label for="loginType">Login as</label>
+        <select class="form-select" name="login_type" id="loginType" required>
+          <option value="admin">Admin login</option>
+          <option value="employee" selected>Employee login</option>
+        </select>
+      </div>
+      <div id="employeeNameField" class="mb-3">
+        <label for="employeeName">Employee name</label>
+        <input id="employeeName" class="form-control" type="text" name="employee_name" autocomplete="name" placeholder="Enter your registered name">
+      </div>
+      <div class="mb-3">
+        <label for="loginEmail">Email address</label>
+        <input id="loginEmail" class="form-control" type="email" name="email" required autocomplete="username" placeholder="Enter your registered email">
+      </div>
+      <div class="mb-3">
+        <label for="loginPassword">Password</label>
+        <div class="ta-auth-password">
+          <input id="loginPassword" class="form-control" type="password" name="password" required autocomplete="current-password" placeholder="Enter your password">
+          <button class="ta-auth-toggle" type="button" data-password-toggle="loginPassword" aria-controls="loginPassword" aria-pressed="false">Show</button>
+        </div>
+      </div>
+      <div class="ta-auth-check">
+        <input class="form-check-input" type="checkbox" name="remember" id="remember">
+        <label class="form-check-label" for="remember">Remember me</label>
+      </div>
+      <button class="btn ta-auth-submit w-100" type="submit">Sign in&nbsp; →</button>
+    </form>
+    <div class="ta-auth-foot">Employees use the name, email and password created by the administrator.<br>SECURE ACCESS · TRAVEL ANCHOR CRM</div>
+  </section>
+</div>
+<script>
+document.addEventListener('DOMContentLoaded',function(){
+  const type=document.getElementById('loginType');
+  const field=document.getElementById('employeeNameField');
+  const nameInput=document.getElementById('employeeName');
+  function syncEmployeeField(){
+    const employee=type.value==='employee';
+    field.hidden=!employee;
+    nameInput.required=employee;
+    if(!employee) nameInput.value='';
+  }
+  type.addEventListener('change',syncEmployeeField);
+  syncEmployeeField();
+});
+document.querySelectorAll('[data-password-toggle]').forEach(function(button){
+  button.addEventListener('click',function(){
+    const input=document.getElementById(button.getAttribute('data-password-toggle'));
+    const showing=input.type==='password';
+    input.type=showing?'text':'password';
+    button.textContent=showing?'Hide':'Show';
+    button.setAttribute('aria-pressed',String(showing));
+  });
+});
+</script>
+{% endblock %}
