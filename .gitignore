@@ -12,3 +12,22 @@ backups/*
 client_secret.json
 google_drive_token.json
 *.sqlite3
+
+
+# Sensitive configuration
+.env
+client_secret.json
+google_drive_token.json
+
+# Database files
+*.db
+*.sqlite
+*.sqlite3
+
+# Local folders
+app/instance/
+instance/
+__pycache__/
+*.pyc
+.venv/
+venv/
